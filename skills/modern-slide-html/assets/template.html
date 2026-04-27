@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modern Slide Deck</title>
+  <!-- Add Plotly only when needed for complex charts:
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  -->
+  <style>
+    :root {
+      --page-bg: #d7dde6;
+      --stage-bg: #f8fafc;
+      --stage-fg: #18202f;
+      --muted: #5f6f85;
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --panel-border: rgba(86, 103, 128, 0.22);
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --success: #0f766e;
+      --warning: #b45309;
+      --shadow: 0 24px 70px rgba(26, 34, 48, 0.24);
+      --drawer-width: min(300px, 82vw);
+      --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: var(--font-body);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --page-bg: #111827;
+      --stage-bg: #171f2e;
+      --stage-fg: #f7fafc;
+      --muted: #aeb9c8;
+      --panel-bg: rgba(20, 29, 43, 0.94);
+      --panel-border: rgba(177, 190, 211, 0.2);
+      --accent: #60a5fa;
+      --accent-strong: #93c5fd;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --success: #5eead4;
+      --warning: #fbbf24;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+      color-scheme: dark;
+    }
+
+    [data-font="editorial"] {
+      --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+
+    [data-font="technical"] {
+      --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--page-bg);
+      color: var(--stage-fg);
+      font-family: var(--font-body);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .deck-shell {
+      position: relative;
+      width: min(calc(100vw - 96px), 1280px);
+      aspect-ratio: 16 / 9;
+      background: var(--stage-bg);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow);
+      overflow: visible;
+    }
+
+    .control-dock {
+      position: absolute;
+      z-index: 20;
+      top: 50%;
+      right: -62px;
+      display: grid;
+      gap: 6px;
+      padding: 6px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+      transform: translateY(-50%);
+      backdrop-filter: blur(14px);
+    }
+
+    .dock-button:hover,
+    .dock-button:focus-visible,
+    .icon-button:hover,
+    .icon-button:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .dock-button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      color: var(--stage-fg);
+      cursor: pointer;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--panel-bg);
+      color: var(--stage-fg);
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .slide-track {
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: clamp(48px, 6vw, 86px);
+    }
+
+    .slide.is-active {
+      display: grid;
+    }
+
+    .slide-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+      min-height: 100%;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 11ch;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6.1vw, 5.4rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 4rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .lede {
+      max-width: 58ch;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.28rem);
+      line-height: 1.55;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      min-height: 138px;
+      padding: 24px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.35;
+    }
+
+    .insight-list {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .insight-list li {
+      padding: 18px 20px;
+      border-left: 4px solid var(--accent);
+      background: var(--panel-bg);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .chart-card {
+      min-height: 340px;
+      padding: 24px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+    }
+
+    .bar-chart {
+      display: grid;
+      height: 260px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+      align-items: end;
+      padding-top: 20px;
+    }
+
+    .bar {
+      min-height: 44px;
+      border-radius: 8px 8px 0 0;
+      background: var(--accent);
+      position: relative;
+    }
+
+    .bar::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 50%;
+      bottom: -30px;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .visual-card,
+    .diagram-card,
+    .icon-tile,
+    .callout-panel {
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+    }
+
+    .visual-card,
+    .callout-panel {
+      padding: 22px;
+    }
+
+    .visual-card h3,
+    .callout-panel h3,
+    .diagram-card h3,
+    .icon-tile h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+    }
+
+    .visual-card p,
+    .callout-panel p,
+    .diagram-card p,
+    .icon-tile p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .icon-tile {
+      min-height: 210px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .icon-shell {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .icon-shell svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+
+    .diagram-card {
+      min-height: 330px;
+      padding: 20px;
+      color: var(--stage-fg);
+    }
+
+    .diagram-card svg {
+      width: 100%;
+      height: auto;
+      min-height: 240px;
+      display: block;
+    }
+
+    .diagram-card text {
+      fill: currentColor;
+      font-family: var(--font-body);
+      font-weight: 800;
+    }
+
+    .diagram-card .muted-text {
+      fill: var(--muted);
+      font-weight: 650;
+    }
+
+    .diagram-card .flow-line {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .diagram-card .node-fill {
+      fill: var(--stage-bg);
+      stroke: var(--panel-border);
+      stroke-width: 2;
+    }
+
+    .diagram-card .accent-fill {
+      fill: var(--accent);
+    }
+
+    .diagram-card .soft-fill {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 18px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 18px;
+      align-items: start;
+      padding: 18px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+    }
+
+    .timeline-item time {
+      color: var(--accent-strong);
+      font-weight: 800;
+    }
+
+    .timeline-item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .comparison-card {
+      min-height: 250px;
+      padding: 22px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+    }
+
+    .comparison-card h3,
+    .recommendation h3 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+
+    .comparison-card p,
+    .recommendation p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .recommendation-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .recommendation {
+      padding: 24px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+    }
+
+    .recommendation.is-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .speaker-notes {
+      display: none;
+    }
+
+    .drawer {
+      position: absolute;
+      z-index: 30;
+      top: 0;
+      bottom: 0;
+      width: var(--drawer-width);
+      max-width: calc(100% - 48px);
+      padding: 24px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 160ms ease, transform 180ms ease, visibility 0s linear 180ms;
+    }
+
+    .drawer-left {
+      left: 0;
+      transform: translateX(-101%);
+      border-left: 0;
+    }
+
+    .drawer-right {
+      right: 0;
+      transform: translateX(101%);
+      border-right: 0;
+    }
+
+    .drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .control-section {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .control-section:first-of-type {
+      margin-top: 0;
+    }
+
+    .control-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .control-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-button {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: transparent;
+      color: var(--stage-fg);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .choice-button:hover,
+    .choice-button:focus-visible,
+    .choice-button.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      outline: none;
+    }
+
+    .scrim {
+      position: absolute;
+      z-index: 25;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .scrim.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .export-status {
+      position: absolute;
+      z-index: 18;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      padding: 8px 12px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+      color: var(--muted);
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+
+    body[data-export="true"] .control-dock,
+    body[data-export="true"] .drawer,
+    body[data-export="true"] .scrim {
+      display: none !important;
+    }
+
+    body[data-export="true"] .export-status {
+      opacity: 1;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        align-items: start;
+        padding-top: 18px;
+      }
+
+      .deck-shell {
+        width: min(calc(100vw - 64px), 1280px);
+        max-height: 100vh;
+      }
+
+      .control-dock {
+        right: -48px;
+      }
+
+      .slide {
+        padding: 58px 24px 32px;
+      }
+
+      .slide-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .metric {
+        min-height: 112px;
+        padding: 16px;
+      }
+
+      .chart-card {
+        min-height: 220px;
+      }
+
+      .bar-chart {
+        height: 150px;
+      }
+
+      .comparison-grid,
+      .recommendation-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .module-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline-item {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light" data-font="modern" data-export="false">
+  <main class="deck-shell" aria-label="Slide deck">
+    <div class="control-dock" aria-label="Slide controls">
+      <button class="dock-button" type="button" data-open-drawer="theme" aria-label="Open theme menu" title="Theme and typography">
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 0 12h1.5a2.5 2.5 0 0 1 0 5H12a9 9 0 1 1 0-18Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M7.5 9h.01M10.5 6.5h.01M14 6.8h.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="dock-button" type="button" data-open-drawer="slides" aria-label="Open slide menu" title="Slides">
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5h14v5H5zM5 14h14v5H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <section class="slide-track">
+      <article class="slide is-active" data-slide="overview" aria-label="Overview slide">
+        <div class="slide-layout">
+          <div>
+            <p class="eyebrow">Quarterly Review</p>
+            <h1>Modern slide system</h1>
+            <p class="lede">Replace this copy with the core message. Keep the slide focused, concrete, and sized for a clean PowerPoint screenshot or export.</p>
+          </div>
+          <div class="metric-grid" aria-label="Key metrics">
+            <div class="metric">
+              <strong>42%</strong>
+              <span>Pipeline expansion from priority accounts.</span>
+            </div>
+            <div class="metric">
+              <strong>18</strong>
+              <span>New enterprise opportunities created.</span>
+            </div>
+            <div class="metric">
+              <strong>7.4x</strong>
+              <span>Return on the highest-performing motion.</span>
+            </div>
+            <div class="metric">
+              <strong>91%</strong>
+              <span>On-time delivery across committed milestones.</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide" data-slide="analysis" aria-label="Analysis slide">
+        <div class="slide-layout">
+          <div>
+            <p class="eyebrow">Signal</p>
+            <h2>Momentum is concentrated in three segments</h2>
+            <ul class="insight-list">
+              <li>Enterprise growth is strongest where implementation effort is paired with executive reporting.</li>
+              <li>Mid-market conversion improves when technical proof points are shown before pricing.</li>
+              <li>Self-serve activity remains broad, but expansion depends on better lifecycle prompts.</li>
+            </ul>
+          </div>
+          <div class="chart-card" aria-label="Sample bar chart">
+            <div class="bar-chart">
+              <div class="bar" data-label="Jan" style="height: 42%"></div>
+              <div class="bar" data-label="Feb" style="height: 58%"></div>
+              <div class="bar" data-label="Mar" style="height: 48%"></div>
+              <div class="bar" data-label="Apr" style="height: 72%"></div>
+              <div class="bar" data-label="May" style="height: 86%"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes">Emphasize the top three segment signals and the recommendation for follow-up analysis.</aside>
+      </article>
+
+      <article class="slide" data-slide="timeline" aria-label="Timeline slide">
+        <div class="slide-layout">
+          <div>
+            <p class="eyebrow">Plan</p>
+            <h2>Execution sequence across the next quarter</h2>
+            <p class="lede">Use this pattern for roadmaps, launch plans, migration steps, or implementation milestones.</p>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <time>Week 1</time>
+              <p>Confirm the operating model, ownership, and decision checkpoints.</p>
+            </div>
+            <div class="timeline-item">
+              <time>Week 4</time>
+              <p>Ship the first measurable workflow and review adoption signals.</p>
+            </div>
+            <div class="timeline-item">
+              <time>Week 8</time>
+              <p>Expand the rollout to priority groups with reporting in place.</p>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes">Keep timeline copy short enough that dates and descriptions remain readable in PowerPoint.</aside>
+      </article>
+
+      <article class="slide" data-slide="comparison" aria-label="Comparison slide">
+        <div>
+          <p class="eyebrow">Options</p>
+          <h2>Compare paths by outcome, effort, and risk</h2>
+          <div class="comparison-grid">
+            <div class="comparison-card">
+              <h3>Stabilize</h3>
+              <p>Best when the current system is working but inconsistent. Prioritizes reliability and operating clarity.</p>
+            </div>
+            <div class="comparison-card">
+              <h3>Accelerate</h3>
+              <p>Best when demand is proven. Prioritizes speed, automation, and high-leverage workflows.</p>
+            </div>
+            <div class="comparison-card">
+              <h3>Transform</h3>
+              <p>Best when the baseline is no longer viable. Prioritizes architecture, ownership, and durable change.</p>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes">Use this slide when the audience needs to choose between clear alternatives.</aside>
+      </article>
+
+      <article class="slide" data-slide="chart" aria-label="Chart slide">
+        <div class="slide-layout">
+          <div>
+            <p class="eyebrow">Data</p>
+            <h2>Use CSS for simple charts and Plotly for complex ones</h2>
+            <p class="lede">This template uses a CSS bar chart. Replace it with Plotly when you need axes, tooltips, legends, or dense data.</p>
+          </div>
+          <div class="chart-card" aria-label="Sample growth chart">
+            <div class="bar-chart">
+              <div class="bar" data-label="A" style="height: 36%"></div>
+              <div class="bar" data-label="B" style="height: 64%"></div>
+              <div class="bar" data-label="C" style="height: 54%"></div>
+              <div class="bar" data-label="D" style="height: 78%"></div>
+              <div class="bar" data-label="E" style="height: 92%"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes">If replacing this with Plotly, keep the chart container height stable and call resize after switching slides.</aside>
+      </article>
+
+      <article class="slide" data-slide="recommendation" aria-label="Recommendation slide">
+        <div>
+          <p class="eyebrow">Decision</p>
+          <h2>Recommended next move</h2>
+          <div class="recommendation-grid">
+            <div class="recommendation is-primary">
+              <h3>Invest in the highest-signal workflow first</h3>
+              <p>Anchor the next phase on the part of the system with the clearest evidence and fastest path to validation.</p>
+            </div>
+            <div class="recommendation">
+              <h3>Guardrails</h3>
+              <p>Define the owner, success metric, review cadence, and stop condition before expanding the effort.</p>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes">End with a concrete decision and the minimum commitments needed to act.</aside>
+      </article>
+    </section>
+
+    <div class="scrim" data-close-drawers></div>
+    <div class="export-status" aria-hidden="true">Export mode: controls hidden</div>
+
+    <aside class="drawer drawer-left" data-drawer="theme" aria-label="Theme menu" aria-hidden="true">
+      <div class="drawer-header">
+        <p class="drawer-title">Theme</p>
+        <button class="icon-button" type="button" data-close-drawers aria-label="Close theme menu" title="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="control-section">
+        <p class="control-label">Theme</p>
+        <div class="control-list">
+          <button class="choice-button is-active" type="button" data-theme-choice="light">Light</button>
+          <button class="choice-button" type="button" data-theme-choice="dark">Dark</button>
+        </div>
+      </div>
+      <div class="control-section">
+        <p class="control-label">Typography</p>
+        <div class="control-list">
+          <button class="choice-button is-active" type="button" data-font-choice="modern">Modern</button>
+          <button class="choice-button" type="button" data-font-choice="editorial">Editorial</button>
+          <button class="choice-button" type="button" data-font-choice="technical">Technical</button>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="drawer drawer-right" data-drawer="slides" aria-label="Slide menu" aria-hidden="true">
+      <div class="drawer-header">
+        <p class="drawer-title">Slides</p>
+        <button class="icon-button" type="button" data-close-drawers aria-label="Close slide menu" title="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="control-list">
+        <button class="choice-button is-active" type="button" data-slide-choice="overview">Overview</button>
+        <button class="choice-button" type="button" data-slide-choice="analysis">Analysis</button>
+        <button class="choice-button" type="button" data-slide-choice="timeline">Timeline</button>
+        <button class="choice-button" type="button" data-slide-choice="comparison">Comparison</button>
+        <button class="choice-button" type="button" data-slide-choice="chart">Chart</button>
+        <button class="choice-button" type="button" data-slide-choice="recommendation">Recommendation</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const body = document.body;
+    const drawers = document.querySelectorAll("[data-drawer]");
+    const scrim = document.querySelector(".scrim");
+    const slides = Array.from(document.querySelectorAll("[data-slide]"));
+    const slideButtons = Array.from(document.querySelectorAll("[data-slide-choice]"));
+
+    function closeDrawers() {
+      drawers.forEach((drawer) => {
+        drawer.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+      });
+      scrim.classList.remove("is-visible");
+    }
+
+    function openDrawer(name) {
+      if (body.dataset.export === "true") return;
+      closeDrawers();
+      const drawer = document.querySelector(`[data-drawer="${name}"]`);
+      if (!drawer) return;
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+      scrim.classList.add("is-visible");
+    }
+
+    function toggleExportMode() {
+      const nextValue = body.dataset.export === "true" ? "false" : "true";
+      body.dataset.export = nextValue;
+      if (nextValue === "true") closeDrawers();
+    }
+
+    document.querySelectorAll("[data-open-drawer]").forEach((button) => {
+      button.addEventListener("click", () => openDrawer(button.dataset.openDrawer));
+    });
+
+    document.querySelectorAll("[data-close-drawers]").forEach((button) => {
+      button.addEventListener("click", closeDrawers);
+    });
+
+    document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const theme = button.dataset.themeChoice;
+        body.dataset.theme = theme;
+        document.querySelectorAll("[data-theme-choice]").forEach((item) => {
+          item.classList.toggle("is-active", item === button);
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-font-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        body.dataset.font = button.dataset.fontChoice;
+        document.querySelectorAll("[data-font-choice]").forEach((item) => {
+          item.classList.toggle("is-active", item === button);
+        });
+      });
+    });
+
+    function showSlide(slideName) {
+      slides.forEach((slide) => {
+        slide.classList.toggle("is-active", slide.dataset.slide === slideName);
+      });
+      slideButtons.forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.slideChoice === slideName);
+      });
+      if (window.Plotly) {
+        document.querySelectorAll(".slide.is-active .js-plotly-plot").forEach((chart) => {
+          Plotly.Plots.resize(chart);
+        });
+      }
+    }
+
+    function moveSlide(direction) {
+      const currentIndex = slides.findIndex((slide) => slide.classList.contains("is-active"));
+      const nextIndex = Math.min(Math.max(currentIndex + direction, 0), slides.length - 1);
+      showSlide(slides[nextIndex].dataset.slide);
+    }
+
+    slideButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        showSlide(button.dataset.slideChoice);
+        closeDrawers();
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeDrawers();
+      if (event.key === "ArrowRight" || event.key === " ") moveSlide(1);
+      if (event.key === "ArrowLeft") moveSlide(-1);
+      if (event.key.toLowerCase() === "e") toggleExportMode();
+      if (event.key.toLowerCase() === "t") openDrawer("theme");
+      if (event.key.toLowerCase() === "s") openDrawer("slides");
+    });
+  </script>
+</body>
+</html>

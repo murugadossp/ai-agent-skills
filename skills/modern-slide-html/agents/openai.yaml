@@ -1,0 +1,7 @@
+interface:
+  display_name: "Modern Slide HTML"
+  short_description: "Create modern PowerPoint-sized HTML slides"
+  default_prompt: "Use $modern-slide-html to create a polished self-contained HTML slide deck."
+
+policy:
+  allow_implicit_invocation: true
